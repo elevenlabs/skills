@@ -117,6 +117,7 @@ ALL_SKILLS = [
     "speech-to-text",
     "speech-engine",
     "realtime",
+    "migration",
     "agents",
     "sound-effects",
     "music",
@@ -562,6 +563,7 @@ def run_functional_eval_for_skill(
                         continue
                     if out_file.is_file() and (
                         out_file.suffix in GRADED_SUFFIXES
+                        or out_file.name in GRADED_NAMES
                         or (root == eval_dir and out_file.suffix in PAGE_SUFFIXES)
                     ):
                         try:
@@ -738,7 +740,10 @@ def find_forbidden_reference(response_text: str, term: str, allowed_paths: tuple
 GRADED_SUFFIXES = (
     ".py", ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx",
     ".sh", ".json", ".yaml", ".yml", ".md", ".txt",
+    ".go", ".rb", ".java", ".kt", ".kts", ".xml", ".cs", ".csproj", ".php", ".rs", ".toml", ".swift",
 )
+# Dependency manifests with no extension.
+GRADED_NAMES = {"Gemfile"}
 # A project's pages and components, graded only for skills whose workspace is the project.
 PAGE_SUFFIXES = (".html", ".vue", ".svelte", ".astro")
 LOCKFILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "uv.lock", "poetry.lock"}
@@ -746,7 +751,7 @@ LOCKFILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "uv
 RUNNER_FILES = {"response.md", "stderr.txt", "grading.json"}
 
 SHOWS_RE = re.compile(
-    r"^(?P<file>[\w./-]+\.txt|response) (?P<never>never )?shows (?P<first>.+?)(?: after (?P<second>.+?))?$"
+    r"^(?P<file>[\w./-]+\.\w+|[\w./-]*Gemfile|response) (?P<never>never )?shows (?P<first>.+?)(?: after (?P<second>.+?))?$"
 )
 
 

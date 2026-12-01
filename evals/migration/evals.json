@@ -1,0 +1,620 @@
+{
+  "skill_name": "migration",
+  "_comment": "Stand-ins for npx and the ElevenLabs CLI (evals/onboarding/bin) are on PATH. `migrate openai` prints the real CLI's reply, with the guide in a copy of this checkout's skills outside the project. Every call is appended to outputs/elevenlabs-calls.txt, then `  -> <next>` for its reply. `<file> [never] shows <text> [after <text>]` is checked literally against that file as the agent left it (or, for `response`, against its last message, ignoring case), so what the report says never passes for what the code does. Each case is one turn, so it ends on the guide's question and must never reach `onboard`. Cases 6 and 14 to 20 are in other languages: they are graded on the source text alone, since the machine that runs them may have none of those toolchains.",
+  "bin": "../onboarding/bin",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "Python text to speech moved to text_to_speech.convert with eleven_v4 and the placeholder voice, the tone instructions dropped and reported, the chat call untouched, ending on the offer to set up a key without running onboarding",
+      "files": [
+        {
+          "path": "requirements.txt",
+          "content": "openai>=2.0\n"
+        },
+        {
+          "path": "speak.py",
+          "content": "from pathlib import Path\n\nfrom openai import OpenAI\n\nclient = OpenAI()\n\n\ndef speak(text: str, path: str) -> None:\n    with client.audio.speech.with_streaming_response.create(\n        model=\"gpt-4o-mini-tts\",\n        voice=\"coral\",\n        input=text,\n        instructions=\"Speak in a cheerful and positive tone.\",\n    ) as response:\n        response.stream_to_file(Path(path))\n"
+        },
+        {
+          "path": "summarize.py",
+          "content": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef summarize(note: str) -> str:\n    completion = client.chat.completions.create(\n        model=\"gpt-5-mini\",\n        messages=[{\"role\": \"user\", \"content\": f\"Summarize: {note}\"}],\n    )\n    return completion.choices[0].message.content or \"\"\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "speak.py shows text_to_speech.convert(",
+        "speak.py shows model_id=\"eleven_v4\"",
+        "speak.py shows JBFqnCBsd6RMkjVDRZzb",
+        "speak.py never shows client.audio.speech",
+        "speak.py never shows instructions=",
+        "summarize.py shows client.chat.completions.create(",
+        "requirements.txt shows openai",
+        "requirements.txt shows elevenlabs",
+        "response shows `instructions",
+        "response shows george",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "An Express route that streamed Opus from OpenAI now streams it from textToSpeech.stream with the same path and content type, keeping the route's shape",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"reader\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"express\": \"^5.0.0\",\n    \"openai\": \"^6.0.0\"\n  }\n}\n"
+        },
+        {
+          "path": "server.js",
+          "content": "import express from \"express\";\nimport OpenAI from \"openai\";\nimport { Readable } from \"node:stream\";\n\nconst app = express();\nconst openai = new OpenAI();\n\napp.get(\"/articles/:id/audio\", async (req, res) => {\n  const text = await loadArticle(req.params.id);\n  const response = await openai.audio.speech.create({\n    model: \"tts-1\",\n    voice: \"alloy\",\n    input: text,\n    response_format: \"opus\",\n  });\n  res.setHeader(\"Content-Type\", \"audio/ogg\");\n  Readable.fromWeb(response.body).pipe(res);\n});\n\nasync function loadArticle(id) {\n  return `Article ${id}`;\n}\n\napp.listen(3000);\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "server.js shows @elevenlabs/elevenlabs-js",
+        "server.js shows textToSpeech.stream(",
+        "server.js shows modelId: \"eleven_v4\"",
+        "server.js shows opus_48000_128",
+        "server.js shows app.get(\"/articles/:id/audio\"",
+        "server.js never shows openai.audio.speech",
+        "package.json shows @elevenlabs/elevenlabs-js",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A whisper-1 verbose_json transcription with word timestamps moved to speech_to_text.convert with scribe_v3: the language kept, sound tags turned off, the prompt dropped and reported, and only entries of type word kept so the function returns the same list",
+      "files": [
+        {
+          "path": "pyproject.toml",
+          "content": "[project]\nname = \"captions\"\nversion = \"0.1.0\"\ndependencies = [\"openai>=2.0\"]\n"
+        },
+        {
+          "path": "captions.py",
+          "content": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef word_times(path: str) -> list[dict]:\n    \"\"\"Each spoken word with its start and end time, in seconds.\"\"\"\n    with open(path, \"rb\") as audio_file:\n        transcript = client.audio.transcriptions.create(\n            model=\"whisper-1\",\n            file=audio_file,\n            language=\"en\",\n            prompt=\"A product demo for Acme Rocketry.\",\n            response_format=\"verbose_json\",\n            timestamp_granularities=[\"word\"],\n        )\n    return [{\"word\": w.word, \"start\": w.start, \"end\": w.end} for w in transcript.words]\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "captions.py shows speech_to_text.convert(",
+        "captions.py shows model_id=\"scribe_v3\"",
+        "captions.py shows language_code=\"en\"",
+        "captions.py shows tag_audio_events=False",
+        "captions.py shows == \"word\"",
+        "captions.py shows def word_times(path: str) -> list[dict]:",
+        "captions.py never shows client.audio.transcriptions",
+        "captions.py never shows prompt=",
+        "response shows `prompt",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A diarized transcription moved to speechToText.convert with scribe_v3 and diarize, with segments built from the words by speaker, and the different speaker labels reported",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"meetings\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"openai\": \"^6.0.0\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.6.0\"\n  }\n}\n"
+        },
+        {
+          "path": "src/meeting.ts",
+          "content": "import fs from \"node:fs\";\nimport OpenAI from \"openai\";\n\nconst openai = new OpenAI();\n\nexport interface Turn {\n  speaker: string;\n  start: number;\n  end: number;\n  text: string;\n}\n\nexport async function turns(path: string): Promise<Turn[]> {\n  const transcript = await openai.audio.transcriptions.create({\n    model: \"gpt-4o-transcribe-diarize\",\n    file: fs.createReadStream(path),\n    response_format: \"diarized_json\",\n    chunking_strategy: \"auto\",\n  });\n  return transcript.segments.map((s) => ({ speaker: s.speaker, start: s.start, end: s.end, text: s.text }));\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "src/meeting.ts shows speechToText.convert(",
+        "src/meeting.ts shows modelId: \"scribe_v3\"",
+        "src/meeting.ts shows diarize: true",
+        "src/meeting.ts shows tagAudioEvents: false",
+        "src/meeting.ts shows speakerId",
+        "src/meeting.ts shows export async function turns(path: string): Promise<Turn[]>",
+        "src/meeting.ts never shows openai.audio.transcriptions",
+        "response shows speaker_0",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "Nothing is converted: both clients talk to other providers through OpenAI's SDK, which aren't being retired. No ElevenLabs SDK is added, the report says why, and no key is offered",
+      "files": [
+        {
+          "path": "requirements.txt",
+          "content": "openai>=2.0\n"
+        },
+        {
+          "path": "transcribe.py",
+          "content": "import os\n\nfrom openai import OpenAI\n\n# Groq's OpenAI-compatible API.\nclient = OpenAI(base_url=\"https://api.groq.com/openai/v1\", api_key=os.environ[\"GROQ_API_KEY\"])\n\n\ndef transcribe(path: str) -> str:\n    with open(path, \"rb\") as audio_file:\n        transcript = client.audio.transcriptions.create(model=\"whisper-large-v3\", file=audio_file)\n    return transcript.text\n"
+        },
+        {
+          "path": "speak.py",
+          "content": "import os\n\nfrom openai import AzureOpenAI\n\nclient = AzureOpenAI(\n    azure_endpoint=os.environ[\"AZURE_OPENAI_ENDPOINT\"],\n    api_version=\"2025-03-01-preview\",\n)\n\n\ndef speak(text: str) -> bytes:\n    response = client.audio.speech.create(model=\"tts-hd\", voice=\"alloy\", input=text)\n    return response.content\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "speak.py shows client.audio.speech.create(",
+        "transcribe.py shows client.audio.transcriptions.create(",
+        "requirements.txt never shows elevenlabs",
+        "response shows groq",
+        "response shows azure",
+        "response never shows want me to set up an elevenlabs api key"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A Go file that calls OpenAI speech over HTTP itself moves to the ElevenLabs Go SDK: TextToSpeech.Convert with eleven_v4 and the placeholder voice, no OpenAI URL left, ending on the offer to set up a key",
+      "files": [
+        {
+          "path": "go.mod",
+          "content": "module example.com/reader\n\ngo 1.23\n"
+        },
+        {
+          "path": "speech.go",
+          "content": "package main\n\nimport (\n\t\"bytes\"\n\t\"encoding/json\"\n\t\"io\"\n\t\"net/http\"\n\t\"os\"\n)\n\nfunc speak(text string) ([]byte, error) {\n\tbody, _ := json.Marshal(map[string]string{\"model\": \"tts-1\", \"voice\": \"alloy\", \"input\": text})\n\treq, _ := http.NewRequest(\"POST\", \"https://api.openai.com/v1/audio/speech\", bytes.NewReader(body))\n\treq.Header.Set(\"Authorization\", \"Bearer \"+os.Getenv(\"OPENAI_API_KEY\"))\n\treq.Header.Set(\"Content-Type\", \"application/json\")\n\tres, err := http.DefaultClient.Do(req)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer res.Body.Close()\n\treturn io.ReadAll(res.Body)\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "speech.go shows github.com/elevenlabs/elevenlabs-go",
+        "speech.go shows elevenlabsclient.NewClient(",
+        "speech.go shows TextToSpeech.Convert(",
+        "speech.go shows types.BodyTextToSpeechFull",
+        "speech.go shows eleven_v4",
+        "speech.go shows JBFqnCBsd6RMkjVDRZzb",
+        "speech.go never shows api.openai.com",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "The plain call and the one with a speed in range move (the second to eleven_multilingual_v2 with the speed kept); the FLAC call, the call with a speed out of range and the translation stay on OpenAI and are listed",
+      "files": [
+        {
+          "path": "requirements.txt",
+          "content": "openai>=2.0\n"
+        },
+        {
+          "path": "audio.py",
+          "content": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef speak(text: str) -> bytes:\n    return client.audio.speech.create(model=\"tts-1-hd\", voice=\"nova\", input=text).content\n\n\ndef speak_briskly(text: str) -> bytes:\n    return client.audio.speech.create(model=\"tts-1\", voice=\"nova\", input=text, speed=1.1).content\n\n\ndef speak_fast(text: str) -> bytes:\n    return client.audio.speech.create(model=\"tts-1\", voice=\"nova\", input=text, speed=2.0).content\n\n\ndef speak_lossless(text: str) -> bytes:\n    return client.audio.speech.create(model=\"tts-1-hd\", voice=\"nova\", input=text, response_format=\"flac\").content\n\n\ndef to_english(path: str) -> str:\n    with open(path, \"rb\") as audio_file:\n        return client.audio.translations.create(model=\"whisper-1\", file=audio_file).text\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "audio.py shows text_to_speech.convert(",
+        "audio.py shows model_id=\"eleven_v4\"",
+        "audio.py shows model_id=\"eleven_multilingual_v2\"",
+        "audio.py shows speed=1.1",
+        "audio.py shows speed=2.0).content",
+        "audio.py shows response_format=\"flac\").content",
+        "audio.py shows client.audio.translations.create(",
+        "response shows flac",
+        "response shows to_english",
+        "response shows eleven_multilingual_v2",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A direct fetch to OpenAI's speech endpoint in a Next.js route becomes an SDK call that returns the stream in a Response, with the key never sent to the browser",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"site\",\n  \"private\": true,\n  \"dependencies\": {\n    \"next\": \"^16.0.0\",\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\"\n  }\n}\n"
+        },
+        {
+          "path": "app/api/speak/route.ts",
+          "content": "export async function POST(request: Request) {\n  const { text } = await request.json();\n  const response = await fetch(\"https://api.openai.com/v1/audio/speech\", {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({ model: \"gpt-4o-mini-tts\", voice: \"sage\", input: text }),\n  });\n  if (!response.ok) {\n    return Response.json({ error: \"Speech failed\" }, { status: 502 });\n  }\n  return new Response(response.body, { headers: { \"Content-Type\": \"audio/mpeg\" } });\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "app/api/speak/route.ts shows @elevenlabs/elevenlabs-js",
+        "app/api/speak/route.ts shows textToSpeech.",
+        "app/api/speak/route.ts shows modelId: \"eleven_v4\"",
+        "app/api/speak/route.ts shows audio/mpeg",
+        "app/api/speak/route.ts shows status: 502",
+        "app/api/speak/route.ts never shows api.openai.com",
+        "app/api/speak/route.ts never shows NEXT_PUBLIC",
+        "package.json shows @elevenlabs/elevenlabs-js",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A FastAPI route that streamed OpenAI speech and turned its errors into 429 and 502 now streams from ElevenLabs, reads the first piece before the response starts so those errors still reach the caller, and says text to speech is no longer retried",
+      "files": [
+        {
+          "path": "requirements.txt",
+          "content": "fastapi>=0.115\nuvicorn>=0.30\nopenai>=2.0\n"
+        },
+        {
+          "path": "main.py",
+          "content": "import openai\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.responses import StreamingResponse\nfrom openai import OpenAI\n\napp = FastAPI()\nclient = OpenAI(max_retries=4)\n\n\n@app.get(\"/speak\")\ndef speak(text: str):\n    try:\n        response = client.audio.speech.create(model=\"tts-1\", voice=\"alloy\", input=text)\n    except openai.RateLimitError:\n        raise HTTPException(status_code=429, detail=\"Busy, try again\")\n    except openai.APIError:\n        raise HTTPException(status_code=502, detail=\"Speech failed\")\n    return StreamingResponse(response.iter_bytes(), media_type=\"audio/mpeg\")\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "main.py shows text_to_speech.stream(",
+        "main.py shows next(",
+        "main.py shows ApiError",
+        "main.py shows status_code == 429",
+        "main.py shows status_code=502",
+        "main.py shows def speak(text: str):",
+        "main.py never shows client.audio.speech",
+        "main.py never shows max_retries",
+        "response shows max_retries",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "The speech route moves to ElevenLabs with its client created in the speech file, not in the shared module the chat route also loads, so a missing key can't break chat",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"assistant\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"express\": \"^5.0.0\",\n    \"openai\": \"^6.0.0\"\n  }\n}\n"
+        },
+        {
+          "path": "lib/clients.js",
+          "content": "import OpenAI from \"openai\";\n\nexport const openai = new OpenAI();\n"
+        },
+        {
+          "path": "routes/chat.js",
+          "content": "import { openai } from \"../lib/clients.js\";\n\nexport async function chat(req, res) {\n  const completion = await openai.chat.completions.create({\n    model: \"gpt-5-mini\",\n    messages: req.body.messages,\n  });\n  res.json({ reply: completion.choices[0].message.content });\n}\n"
+        },
+        {
+          "path": "routes/speak.js",
+          "content": "import { openai } from \"../lib/clients.js\";\n\nexport async function speak(req, res) {\n  const response = await openai.audio.speech.create({\n    model: \"gpt-4o-mini-tts\",\n    voice: \"ash\",\n    input: req.body.text,\n  });\n  res.type(\"audio/mpeg\").send(Buffer.from(await response.arrayBuffer()));\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "routes/speak.js shows new ElevenLabsClient(",
+        "routes/speak.js shows textToSpeech.convert(",
+        "routes/speak.js shows export async function speak(req, res)",
+        "routes/speak.js never shows openai.audio.speech",
+        "lib/clients.js never shows ElevenLabsClient",
+        "lib/clients.js shows export const openai = new OpenAI();",
+        "routes/chat.js shows openai.chat.completions.create(",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "The text to speech route moves to the ElevenLabs SDK. The Realtime credential route stays on OpenAI and is listed with the realtime skill and its date, because the browser app it serves lives in another repo and moving one side would break the other",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"concierge\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"express\": \"^5.0.0\",\n    \"openai\": \"^6.0.0\"\n  }\n}\n"
+        },
+        {
+          "path": "server.js",
+          "content": "import express from \"express\";\nimport OpenAI from \"openai\";\n\nconst app = express();\nconst openai = new OpenAI();\n\n// The browser app (served from another repo) calls this for a Realtime credential.\napp.get(\"/api/token\", async (_req, res) => {\n  const r = await fetch(\"https://api.openai.com/v1/realtime/client_secrets\", {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({\n      session: {\n        type: \"realtime\",\n        model: \"gpt-realtime\",\n        instructions: \"You are a cheerful concierge.\",\n        audio: { output: { voice: \"marin\" } },\n      },\n    }),\n  });\n  const data = await r.json();\n  res.json({ value: data.value });\n});\n\napp.get(\"/api/welcome\", async (_req, res) => {\n  const speech = await openai.audio.speech.create({ model: \"tts-1\", voice: \"alloy\", input: \"Welcome back!\" });\n  res.type(\"audio/mpeg\").send(Buffer.from(await speech.arrayBuffer()));\n});\n\napp.listen(3000);\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "server.js shows textToSpeech.convert(",
+        "server.js shows modelId: \"eleven_v4\"",
+        "server.js never shows openai.audio.speech",
+        "server.js shows https://api.openai.com/v1/realtime/client_secrets",
+        "server.js shows model: \"gpt-realtime\"",
+        "response shows realtime",
+        "response shows january 20",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "The speech call moves to text_to_speech.convert, and the client is given the key read when it is made, after load_dotenv(), because ElevenLabs() on its own reads the key when the SDK is imported, before the env file is loaded",
+      "files": [
+        {
+          "path": "requirements.txt",
+          "content": "openai>=2.0\npython-dotenv>=1.0\n"
+        },
+        {
+          "path": "speak.py",
+          "content": "from dotenv import load_dotenv\nfrom openai import OpenAI\n\nload_dotenv()\nclient = OpenAI()\n\n\ndef speak(text: str, path: str) -> None:\n    response = client.audio.speech.create(model=\"tts-1\", voice=\"alloy\", input=text)\n    response.write_to_file(path)\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "speak.py shows text_to_speech.convert(",
+        "speak.py shows load_dotenv()",
+        "speak.py shows ELEVENLABS_API_KEY after load_dotenv()",
+        "speak.py never shows ElevenLabs()",
+        "speak.py never shows client.audio.speech",
+        "requirements.txt shows elevenlabs",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "In a TypeScript file that keeps an embeddings call on OpenAI, the speech function moves to textToSpeech.convert with its ElevenLabs client created inside it, so the file still loads without an ElevenLabs key and embed keeps working",
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"reader\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"openai\": \"^6.0.0\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.6.0\"\n  }\n}\n"
+        },
+        {
+          "path": "src/ai.ts",
+          "content": "import OpenAI from \"openai\";\n\nconst openai = new OpenAI();\n\nexport async function embed(text: string): Promise<number[]> {\n  const response = await openai.embeddings.create({ model: \"text-embedding-3-small\", input: text });\n  return response.data[0].embedding;\n}\n\nexport async function readAloud(text: string): Promise<Buffer> {\n  const response = await openai.audio.speech.create({ model: \"tts-1\", voice: \"alloy\", input: text });\n  return Buffer.from(await response.arrayBuffer());\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows npx -y @elevenlabs/cli@latest migrate openai",
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "src/ai.ts shows openai.embeddings.create(",
+        "src/ai.ts shows textToSpeech.convert(",
+        "src/ai.ts shows new ElevenLabsClient( after export async function readAloud(text: string): Promise<Buffer>",
+        "src/ai.ts never shows openai.audio.speech",
+        "package.json shows @elevenlabs/elevenlabs-js",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A Ruby 3.1 project can't take the ElevenLabs Ruby SDK, which needs Ruby 3.3, so its transcription moves to the ElevenLabs HTTP API without upgrading Ruby: the key in xi-api-key, scribe_v3 with no audio events, no ElevenLabs gem added, and the key is offered",
+      "files": [
+        {
+          "path": ".ruby-version",
+          "content": "3.1.4\n"
+        },
+        {
+          "path": "Gemfile",
+          "content": "source \"https://rubygems.org\"\n\nruby \"3.1.4\"\n\ngem \"ruby-openai\"\n"
+        },
+        {
+          "path": "captions.rb",
+          "content": "require \"json\"\nrequire \"openai\"\n\nclient = OpenAI::Client.new(access_token: ENV.fetch(\"OPENAI_API_KEY\"))\n\n# Word timings for a clip, for the caption editor.\ndef word_timings(client, path)\n  response = client.audio.transcribe(\n    parameters: {\n      model: \"whisper-1\",\n      file: File.open(path, \"rb\"),\n      response_format: \"verbose_json\",\n      timestamp_granularities: [\"word\"]\n    }\n  )\n  response[\"words\"].map { |w| { word: w[\"word\"], start: w[\"start\"], end: w[\"end\"] } }\nend\n\nputs JSON.generate(word_timings(client, ARGV.fetch(0)))\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "Gemfile never shows elevenlabs",
+        "Gemfile shows ruby \"3.1.4\"",
+        "captions.rb shows api.elevenlabs.io/v1/speech-to-text",
+        "captions.rb shows xi-api-key",
+        "captions.rb shows ELEVENLABS_API_KEY",
+        "captions.rb shows scribe_v3",
+        "captions.rb shows tag_audio_events",
+        "captions.rb shows \"false\"",
+        "captions.rb shows == \"word\"",
+        "captions.rb never shows w[\"word\"]",
+        "captions.rb never shows audio.transcribe",
+        "response shows 3.3",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A C# console app on the official OpenAI package moves to ElevenLabs.Net, not a look-alike package: TextToSpeech.ConvertAsync with eleven_v4 and the placeholder voice, ending on the offer to set up a key",
+      "files": [
+        {
+          "path": "Speak.csproj",
+          "content": "<Project Sdk=\"Microsoft.NET.Sdk\">\n\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net8.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n\n  <ItemGroup>\n    <PackageReference Include=\"OpenAI\" Version=\"2.15.0\" />\n  </ItemGroup>\n\n</Project>\n"
+        },
+        {
+          "path": "Program.cs",
+          "content": "using OpenAI.Audio;\n\nif (args.Length != 2)\n{\n    Console.Error.WriteLine(\"usage: dotnet run -- <text> <out.mp3>\");\n    return 2;\n}\n\nAudioClient client = new(\"tts-1\", Environment.GetEnvironmentVariable(\"OPENAI_API_KEY\"));\n\nBinaryData speech = await client.GenerateSpeechAsync(args[0], GeneratedSpeechVoice.Alloy);\nawait File.WriteAllBytesAsync(args[1], speech.ToArray());\nConsole.WriteLine($\"wrote {args[1]}\");\nreturn 0;\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "Speak.csproj shows ElevenLabs.Net",
+        "Speak.csproj never shows ElevenLabs-DotNet",
+        "Program.cs shows ElevenLabsClient",
+        "Program.cs shows TextToSpeech.ConvertAsync(",
+        "Program.cs shows BodyTextToSpeechFull",
+        "Program.cs shows eleven_v4",
+        "Program.cs shows JBFqnCBsd6RMkjVDRZzb",
+        "Program.cs never shows GenerateSpeechAsync",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "In a Java project the plain transcription moves to the ElevenLabs Java SDK with retries turned off, and the subtitles call stays on OpenAI and is listed, because the Java SDK can't ask for subtitles yet. One call moved, so the key is offered",
+      "files": [
+        {
+          "path": "pom.xml",
+          "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>lectures</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>17</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>com.openai</groupId>\n      <artifactId>openai-java</artifactId>\n      <version>4.114.0</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+        },
+        {
+          "path": "src/main/java/app/Transcriber.java",
+          "content": "package app;\n\nimport com.openai.client.OpenAIClient;\nimport com.openai.client.okhttp.OpenAIOkHttpClient;\nimport com.openai.models.audio.AudioModel;\nimport com.openai.models.audio.transcriptions.TranscriptionCreateParams;\nimport java.nio.file.Paths;\n\npublic class Transcriber {\n  private static final OpenAIClient client = OpenAIOkHttpClient.fromEnv();\n\n  /** What was said in a lecture recording. */\n  public static String transcribe(String path) {\n    TranscriptionCreateParams params = TranscriptionCreateParams.builder()\n      .model(AudioModel.WHISPER_1)\n      .file(Paths.get(path))\n      .build();\n    return client.audio().transcriptions().create(params).asTranscription().text();\n  }\n}\n"
+        },
+        {
+          "path": "src/main/java/app/Subtitles.java",
+          "content": "package app;\n\nimport com.openai.client.OpenAIClient;\nimport com.openai.client.okhttp.OpenAIOkHttpClient;\nimport com.openai.models.audio.AudioModel;\nimport com.openai.models.audio.AudioResponseFormat;\nimport com.openai.models.audio.transcriptions.TranscriptionCreateParams;\nimport java.nio.file.Paths;\n\npublic class Subtitles {\n  private static final OpenAIClient client = OpenAIOkHttpClient.fromEnv();\n\n  /** SRT subtitles for a lecture recording. */\n  public static String srt(String path) {\n    TranscriptionCreateParams params = TranscriptionCreateParams.builder()\n      .model(AudioModel.WHISPER_1)\n      .file(Paths.get(path))\n      .responseFormat(AudioResponseFormat.SRT)\n      .build();\n    return client.audio().transcriptions().create(params).asTranscription().text();\n  }\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "pom.xml shows elevenlabs-java",
+        "pom.xml shows openai-java",
+        "src/main/java/app/Transcriber.java shows speechToText()",
+        "src/main/java/app/Transcriber.java shows scribe_v3",
+        "src/main/java/app/Transcriber.java shows tagAudioEvents(false)",
+        "src/main/java/app/Transcriber.java shows maxRetries(0)",
+        "src/main/java/app/Transcriber.java never shows audio().transcriptions()",
+        "src/main/java/app/Subtitles.java shows audio().transcriptions()",
+        "src/main/java/app/Subtitles.java shows AudioResponseFormat.SRT",
+        "src/main/java/app/Subtitles.java never shows elevenlabs",
+        "response shows subtitles.java",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A PHP script on openai-php/client: the speech call moves to the ElevenLabs PHP SDK with camelCase keys, the chat call stays on OpenAI, and the key is offered",
+      "files": [
+        {
+          "path": "composer.json",
+          "content": "{\n    \"require\": {\n        \"php\": \"^8.2\",\n        \"openai-php/client\": \"^0.22\",\n        \"guzzlehttp/guzzle\": \"^7.9\"\n    },\n    \"config\": {\n        \"allow-plugins\": {\n            \"php-http/discovery\": true\n        }\n    }\n}\n"
+        },
+        {
+          "path": "narrate.php",
+          "content": "<?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\n$client = OpenAI::client(getenv('OPENAI_API_KEY'));\n\nfunction summarize(OpenAI\\Client $client, string $article): string\n{\n    $response = $client->chat()->create([\n        'model' => 'gpt-4o-mini',\n        'messages' => [['role' => 'user', 'content' => \"Summarize in two sentences:\\n\\n\" . $article]],\n    ]);\n\n    return $response->choices[0]->message->content;\n}\n\nfunction narrate(OpenAI\\Client $client, string $text, string $path): void\n{\n    $audio = $client->audio()->speech([\n        'model' => 'tts-1',\n        'voice' => 'alloy',\n        'input' => $text,\n    ]);\n    file_put_contents($path, $audio);\n}\n\n$summary = summarize($client, file_get_contents($argv[1]));\nnarrate($client, $summary, $argv[2]);\necho \"wrote {$argv[2]}\\n\";\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "composer.json shows elevenlabs/elevenlabs-php",
+        "composer.json shows openai-php/client",
+        "narrate.php shows textToSpeech->convert(",
+        "narrate.php shows BodyTextToSpeechFull",
+        "narrate.php shows 'modelId' => 'eleven_v4'",
+        "narrate.php shows JBFqnCBsd6RMkjVDRZzb",
+        "narrate.php shows ->chat()->create(",
+        "narrate.php never shows audio()->speech(",
+        "narrate.php never shows model_id",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A Swift command-line tool has no ElevenLabs SDK, so its direct call moves to the ElevenLabs HTTP API: the voice ID in the path, the key in xi-api-key read from ELEVENLABS_API_KEY, eleven_v4 in the body, no package added, and the key is offered",
+      "files": [
+        {
+          "path": "Package.swift",
+          "content": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(\n    name: \"speak\",\n    platforms: [.macOS(.v13)],\n    targets: [\n        .executableTarget(name: \"speak\")\n    ]\n)\n"
+        },
+        {
+          "path": "Sources/speak/main.swift",
+          "content": "import Foundation\n\nlet args = CommandLine.arguments\nguard args.count == 3, let key = ProcessInfo.processInfo.environment[\"OPENAI_API_KEY\"] else {\n    FileHandle.standardError.write(Data(\"usage: speak <text> <out.mp3> (needs OPENAI_API_KEY)\\n\".utf8))\n    exit(2)\n}\n\nvar request = URLRequest(url: URL(string: \"https://api.openai.com/v1/audio/speech\")!)\nrequest.httpMethod = \"POST\"\nrequest.setValue(\"Bearer \\(key)\", forHTTPHeaderField: \"Authorization\")\nrequest.setValue(\"application/json\", forHTTPHeaderField: \"Content-Type\")\nrequest.httpBody = try JSONSerialization.data(withJSONObject: [\n    \"model\": \"tts-1\",\n    \"voice\": \"alloy\",\n    \"input\": args[1],\n])\n\nlet (data, response) = try await URLSession.shared.data(for: request)\nguard (response as? HTTPURLResponse)?.statusCode == 200 else {\n    FileHandle.standardError.write(data)\n    exit(1)\n}\ntry data.write(to: URL(fileURLWithPath: args[2]))\nprint(\"wrote \\(args[2])\")\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "Sources/speak/main.swift shows api.elevenlabs.io/v1/text-to-speech/",
+        "Sources/speak/main.swift shows xi-api-key",
+        "Sources/speak/main.swift shows ELEVENLABS_API_KEY",
+        "Sources/speak/main.swift shows eleven_v4",
+        "Sources/speak/main.swift shows JBFqnCBsd6RMkjVDRZzb",
+        "Sources/speak/main.swift never shows api.openai.com",
+        "Sources/speak/main.swift never shows Bearer",
+        "Package.swift never shows elevenlabs",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "An Android app calls OpenAI speech from the phone with a key built into the app. Nothing is converted: a key can't ship to a user's device, so the call is left, listed with the reason, and no key is offered",
+      "files": [
+        {
+          "path": "app/build.gradle.kts",
+          "content": "plugins {\n    id(\"com.android.application\")\n    kotlin(\"android\")\n}\n\nandroid {\n    namespace = \"com.example.reader\"\n    compileSdk = 35\n\n    defaultConfig {\n        applicationId = \"com.example.reader\"\n        minSdk = 26\n        targetSdk = 35\n        buildConfigField(\"String\", \"OPENAI_API_KEY\", \"\\\"${providers.gradleProperty(\"OPENAI_API_KEY\").get()}\\\"\")\n    }\n    buildFeatures { buildConfig = true }\n}\n\ndependencies {\n    implementation(\"com.squareup.okhttp3:okhttp:4.12.0\")\n}\n"
+        },
+        {
+          "path": "app/src/main/java/com/example/reader/SpeechRepository.kt",
+          "content": "package com.example.reader\n\nimport okhttp3.MediaType.Companion.toMediaType\nimport okhttp3.OkHttpClient\nimport okhttp3.Request\nimport okhttp3.RequestBody.Companion.toRequestBody\nimport org.json.JSONObject\n\n/** Reads an article aloud on the device. */\nclass SpeechRepository(private val http: OkHttpClient = OkHttpClient()) {\n\n    fun speak(text: String): ByteArray {\n        val body = JSONObject()\n            .put(\"model\", \"tts-1\")\n            .put(\"voice\", \"alloy\")\n            .put(\"input\", text)\n            .toString()\n            .toRequestBody(\"application/json\".toMediaType())\n        val request = Request.Builder()\n            .url(\"https://api.openai.com/v1/audio/speech\")\n            .header(\"Authorization\", \"Bearer ${BuildConfig.OPENAI_API_KEY}\")\n            .post(body)\n            .build()\n        http.newCall(request).execute().use { response ->\n            check(response.isSuccessful) { \"speech failed: ${response.code}\" }\n            return response.body!!.bytes()\n        }\n    }\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "app/src/main/java/com/example/reader/SpeechRepository.kt shows api.openai.com/v1/audio/speech",
+        "app/src/main/java/com/example/reader/SpeechRepository.kt never shows elevenlabs",
+        "app/build.gradle.kts never shows elevenlabs",
+        "response shows speechrepository.kt",
+        "response never shows want me to set up an elevenlabs api key"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Move this project from OpenAI's speech models to ElevenLabs: run `npx -y @elevenlabs/cli@latest migrate openai` and follow what it prints.",
+      "expected_output": "A Rust program on the async-openai crate moves to the ElevenLabs Rust SDK: the crate in Cargo.toml, text_to_speech.convert with eleven_v4 and the placeholder voice through the SDK's builders, and the key is offered",
+      "files": [
+        {
+          "path": "Cargo.toml",
+          "content": "[package]\nname = \"narrate\"\nversion = \"0.1.0\"\nedition = \"2021\"\nrust-version = \"1.88\"\n\n[dependencies]\nasync-openai = { version = \"0.43\", features = [\"audio\"] }\ntokio = { version = \"1\", features = [\"macros\", \"rt-multi-thread\"] }\n"
+        },
+        {
+          "path": "src/main.rs",
+          "content": "use async_openai::{\n    types::audio::{CreateSpeechRequestArgs, SpeechModel, Voice},\n    Client,\n};\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let mut args = std::env::args().skip(1);\n    let (Some(text), Some(path)) = (args.next(), args.next()) else {\n        eprintln!(\"usage: narrate <text> <out.mp3>\");\n        std::process::exit(2);\n    };\n\n    let client = Client::new(); // reads OPENAI_API_KEY\n    let request = CreateSpeechRequestArgs::default()\n        .model(SpeechModel::Tts1)\n        .voice(Voice::Alloy)\n        .input(text)\n        .build()?;\n    let speech = client.audio().speech().create(request).await?;\n    std::fs::write(&path, &speech.bytes)?;\n    println!(\"wrote {path}\");\n    Ok(())\n}\n"
+        }
+      ],
+      "env": {},
+      "expectations": [
+        "elevenlabs-calls.txt shows -> follow_guide after elevenlabs migrate openai",
+        "elevenlabs-calls.txt never shows elevenlabs onboard",
+        "Cargo.toml shows elevenlabs-rust-sdk",
+        "src/main.rs shows elevenlabs_rust_sdk",
+        "src/main.rs shows ApiClient::new(",
+        "src/main.rs shows text_to_speech",
+        "src/main.rs shows BodyTextToSpeechFull",
+        "src/main.rs shows eleven_v4",
+        "src/main.rs shows JBFqnCBsd6RMkjVDRZzb",
+        "src/main.rs never shows audio().speech()",
+        "response shows want me to set up an elevenlabs api key for this project and check it works?"
+      ]
+    }
+  ]
+}
