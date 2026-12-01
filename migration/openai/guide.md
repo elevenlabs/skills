@@ -1,10 +1,3 @@
----
-name: migrate-from-openai
-description: Move a project's OpenAI speech code to ElevenLabs, in any language. Use when the user wants to migrate, switch, port or replace OpenAI text to speech (`audio.speech`, `/v1/audio/speech`, `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) or OpenAI transcription (`audio.transcriptions`, `/v1/audio/transcriptions`, `whisper-1`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize`), or asks what to do about OpenAI retiring those models in 2027. Finds every OpenAI speech call, converts the ones with a clear ElevenLabs match to the ElevenLabs SDK for the project's language (the HTTP API where there is none), leaves chat, embeddings and images on OpenAI, and reports what it left alone. Not for OpenAI chat, embeddings or image calls, for upgrading the openai package, or for changing voices or models in code that already uses ElevenLabs. Not for a voice app on OpenAI's Realtime API (use realtime), and not for adding ElevenLabs to a project that has no OpenAI speech code (use onboarding).
-license: MIT
-compatibility: Uses the ElevenLabs SDK in Python, JavaScript/TypeScript, Go, Java and Kotlin, C#, PHP, Ruby and Rust, and the ElevenLabs HTTP API in any other language. Requires internet access to install the SDK. The converted code reads ELEVENLABS_API_KEY; the last step offers to set one up.
----
-
 # Migrate from OpenAI speech to ElevenLabs
 
 OpenAI is retiring its speech models: text to speech on January 6, 2027, Realtime voice on January 20, and transcription on February 26. This guide moves a project's OpenAI text to speech and transcription calls to ElevenLabs: to the ElevenLabs SDK where the project's language has one, and to the ElevenLabs HTTP API where it doesn't.
@@ -17,7 +10,7 @@ ElevenLabs has no OpenAI-compatible speech endpoint, so this is a port, not a UR
 | --- | --- |
 | Text to speech: `audio.speech.create`, `POST /v1/audio/speech` | Convert. See [Text to speech](references/text-to-speech.md). |
 | Transcription of a file: `audio.transcriptions.create`, `POST /v1/audio/transcriptions` | Convert. See [Transcription](references/transcription.md). |
-| Realtime voice: `@openai/agents-realtime`, `/v1/realtime`, `gpt-realtime*`, `gpt-4o-realtime*` | Move it with the `realtime` skill, which sits next to this one (`../realtime/SKILL.md`): follow that skill for it after Step 4, then carry on here from Step 5. It covers a browser app whose code is in this project. Leave and list anything else, including one side on its own, such as a route that only mints the credential for an app kept elsewhere: moving one side would break the other. |
+| Realtime voice: `@openai/agents-realtime`, `/v1/realtime`, `gpt-realtime*`, `gpt-4o-realtime*` | Move it with the `realtime` skill, which sits next to the `migration` skill (`../../realtime/SKILL.md`): follow that skill for it after Step 4, then carry on here from Step 5. It covers a browser app whose code is in this project. Leave and list anything else, including one side on its own, such as a route that only mints the credential for an app kept elsewhere: moving one side would break the other. |
 | Live transcription (`/v1/realtime` transcription sessions, `stream=True` on a transcription) | Leave it and list it. |
 | Audio translation (`audio.translations`), `gpt-audio*` in chat, custom voices | Leave it and list it. ElevenLabs has no direct match. |
 

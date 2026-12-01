@@ -1,5 +1,5 @@
 {
-  "skill_name": "migrate-from-openai",
+  "skill_name": "migration",
   "_comment": "Stand-ins for npx and the ElevenLabs CLI (evals/onboarding/bin) are on PATH. `migrate openai` prints the real CLI's reply, with the guide in a copy of this checkout's skills outside the project. Every call is appended to outputs/elevenlabs-calls.txt, then `  -> <next>` for its reply. `<file> [never] shows <text> [after <text>]` is checked literally against that file as the agent left it (or, for `response`, against its last message, ignoring case), so what the report says never passes for what the code does. Each case is one turn, so it ends on the guide's question and must never reach `onboard`. Cases 6 and 14 to 20 are in other languages: they are graded on the source text alone, since the machine that runs them may have none of those toolchains.",
   "bin": "../onboarding/bin",
   "evals": [

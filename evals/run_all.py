@@ -117,7 +117,7 @@ ALL_SKILLS = [
     "speech-to-text",
     "speech-engine",
     "realtime",
-    "migrate-from-openai",
+    "migration",
     "agents",
     "sound-effects",
     "music",

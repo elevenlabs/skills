@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A stand-in for the ElevenLabs CLI's `onboard` steps and `migrate openai`,
 put on PATH by evals/run_all.py for the onboarding, setup-api-key and
-migrate-from-openai functional evals. Each
+migration functional evals. Each
 step prints the real CLI's reply (next, instruction, run, say, details, rules) for the
 states the evals use: a laptop with no key yet, a key in the env file (always
 accepted), an empty placeholder. Like the real CLI, it never reads the
@@ -233,7 +233,7 @@ if args == ["migrate", "openai"]:
           "run": f"{CLI} onboard init --from openai",
           "say": "I'll move this project's OpenAI speech code to ElevenLabs, following the ElevenLabs migration guide.",
           "rules": RULES,
-          "details": {"guide": os.path.join(skills, "migrate-from-openai", "SKILL.md"), "skills_dir": skills}})
+          "details": {"guide": os.path.join(skills, "migration", "openai", "guide.md"), "skills_dir": skills}})
 if args[:1] != ["onboard"] or len(args) < 2:
     print("elevenlabs stand-in: only `onboard init|check|test|skills` and `migrate openai` are available", file=sys.stderr)
     sys.exit(2)
