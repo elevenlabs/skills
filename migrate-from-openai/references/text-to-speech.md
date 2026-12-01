@@ -4,6 +4,8 @@ For `audio.speech.create(...)`, `audio.speech.with_streaming_response.create(...
 
 The examples were checked against `elevenlabs` 2.80.0 (Python) and `@elevenlabs/elevenlabs-js` 2.80.0. If the installed SDK disagrees with them, the installed SDK is right.
 
+The setting names and the code on this page are the Python and JavaScript ones. The rules are the same in every language: the page Step 3 of the guide names for the project's language shows how the same calls are written there.
+
 ## Settings
 
 Every setting an OpenAI speech call can pass, and what happens to it:
@@ -235,7 +237,7 @@ const audio = await elevenlabs.textToSpeech.convert(ELEVENLABS_VOICE_ID, {
 
 ## Direct HTTP calls
 
-A Python or JavaScript/TypeScript project that calls `https://api.openai.com/v1/audio/speech` itself (`requests`, `httpx`, `fetch`, `axios`) moves to the SDK call above: read the request body's fields as the settings in the table, and replace the code that read the HTTP response with the matching row in [How the audio comes back](#how-the-audio-comes-back). Remove the `Authorization` header the call built; the SDK sends the key.
+A project that calls `https://api.openai.com/v1/audio/speech` itself (`requests`, `httpx`, `fetch`, `axios`, any HTTP client) moves to the SDK call where Step 3 of the guide gives the project an ElevenLabs SDK, and stays a direct call where it says HTTP (see [HTTP](http.md)). For the SDK call: read the request body's fields as the settings in the table, and replace the code that read the HTTP response with the matching row in [How the audio comes back](#how-the-audio-comes-back). Remove the `Authorization` header the call built; the SDK sends the key.
 
 ## Errors, retries and timeouts
 

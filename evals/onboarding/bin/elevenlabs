@@ -248,6 +248,8 @@ step = "check" if args[1] == "status" else args[1]
 if step not in FLAGS:
     print(f"elevenlabs stand-in: unknown step {step!r}", file=sys.stderr)
     sys.exit(2)
+# Since CLI 1.14.2 `--again` may carry the reason the sign-in failed. It is accepted and changes nothing here.
+args = [a for i, a in enumerate(args) if not (i and args[i - 1] == "--again" and not a.startswith("-"))]
 rest = iter(args[2:])
 for a in rest:
     name = a.split("=", 1)[0]

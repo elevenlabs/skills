@@ -4,6 +4,8 @@ For `audio.transcriptions.create(...)` on a whole file and direct calls to `POST
 
 The examples were checked against `elevenlabs` 2.80.0 (Python) and `@elevenlabs/elevenlabs-js` 2.80.0. If the installed SDK disagrees with them, the installed SDK is right.
 
+The setting names and the code on this page are the Python and JavaScript ones. The rules are the same in every language: the page Step 3 of the guide names for the project's language shows how the same calls are written there.
+
 ## Settings
 
 Every setting an OpenAI transcription call can pass, and what happens to it:
@@ -209,9 +211,13 @@ function segments(result: ElevenLabs.SpeechToTextChunkResponseModel, maxGap = 1)
 }
 ```
 
+In any other language, write the same function. The spaces between words are entries of their own (`type` `spacing`), so add every entry's text as it comes and leave out only the `audio_event` entries: joining just the `word` entries runs the words together.
+
 The segments won't break in exactly the places OpenAI's did. Tell the user if the app shows them.
 
 ## Subtitles
+
+The Java, C# and Ruby SDKs can't ask for subtitles yet: there, a call that asks for `srt` or `vtt` stays on OpenAI, as that language's page says.
 
 OpenAI returns SRT or VTT as the whole response. ElevenLabs returns it next to the transcript when asked:
 
@@ -283,7 +289,7 @@ The labels differ: OpenAI's are `A`, `B`, and ElevenLabs' are `speaker_0`, `spea
 
 ## Direct HTTP calls
 
-A Python or JavaScript/TypeScript project that calls `https://api.openai.com/v1/audio/transcriptions` itself (`requests`, `httpx`, `fetch`, `axios`) moves to the SDK call above: read the form fields as the settings in the table, and replace the code that read the JSON with the matching row in [How the transcript comes back](#how-the-transcript-comes-back). Remove the `Authorization` header the call built; the SDK sends the key.
+A project that calls `https://api.openai.com/v1/audio/transcriptions` itself (`requests`, `httpx`, `fetch`, `axios`, any HTTP client) moves to the SDK call where Step 3 of the guide gives the project an ElevenLabs SDK, and stays a direct call where it says HTTP (see [HTTP](http.md)). For the SDK call: read the form fields as the settings in the table, and replace the code that read the JSON with the matching row in [How the transcript comes back](#how-the-transcript-comes-back). Remove the `Authorization` header the call built; the SDK sends the key.
 
 ## Errors, retries and timeouts
 

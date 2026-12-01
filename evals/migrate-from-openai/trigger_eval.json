@@ -90,5 +90,13 @@
   {
     "query": "upgrade the openai python package to the latest version and fix the type errors",
     "should_trigger": false
+  },
+  {
+    "query": "our Go service calls whisper-1 through go-openai for call transcripts, move that to ElevenLabs before OpenAI retires it",
+    "should_trigger": true
+  },
+  {
+    "query": "port the tts-1 speech call in this Laravel app from openai-php to ElevenLabs",
+    "should_trigger": true
   }
 ]
