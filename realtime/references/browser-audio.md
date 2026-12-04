@@ -46,7 +46,7 @@ export async function startVoiceSession() {
       model: "eleven_realtime_v1_mini",
       config: {
         outputModalities: ["audio"],
-        audio: { output: { voice: "brian" } },
+        audio: { output: { voice: "default" } },
       },
     },
   );

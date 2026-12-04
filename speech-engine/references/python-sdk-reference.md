@@ -31,7 +31,7 @@ engine = await elevenlabs.speech_engine.create(
         "voice_id": "cjVigY5qzO86Huf0OWal",
     },
     asr={
-        "provider": "scribe_realtime",
+        "provider": "scribe_v3_live",
         "keywords": ["OpenClaw", "Acme Cloud"],
     },
     turn={

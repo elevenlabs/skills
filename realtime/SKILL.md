@@ -215,7 +215,7 @@ const clientSecret =
         },
         output: {
           format: { type: "audio/pcm" },
-          voice: "brian",
+          voice: "default",
         },
       },
     },
@@ -255,7 +255,7 @@ client_secret = elevenlabs.conversational_ai.realtime.create_client_secret(
                 ),
                 output=OpenAiAudioOutputConfigInput(
                     format=OpenAiAudioOutputFormat(type="audio/pcm"),
-                    voice="brian",
+                    voice="default",
                 ),
             ),
         ),
@@ -304,7 +304,7 @@ const session = new RealtimeSession(agent, {
   model: "eleven_realtime_v1_mini",
   config: {
     outputModalities: ["audio"],
-    audio: { output: { voice: "brian" } },
+    audio: { output: { voice: "default" } },
   },
 });
 
