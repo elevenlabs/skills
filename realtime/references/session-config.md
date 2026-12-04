@@ -35,7 +35,7 @@ These are the values documented for ElevenLabs Realtime. Don't fill gaps with Op
 | Setting                      | Documented value                                                   |
 | ---------------------------- | ------------------------------------------------------------------ |
 | `model`                      | `eleven_realtime_v1_mini` or `eleven_realtime_v1_max`              |
-| `audio.output.voice`         | `brian`                                                            |
+| `audio.output.voice`         | `default`                                                          |
 | `audio.input.format`         | `{ type: "audio/pcm", rate: 24000 }` (PCM16, 24 kHz, mono)         |
 | `audio.output.format`        | `{ type: "audio/pcm" }`                                            |
 | `audio.input.turn_detection` | `{ type: "semantic_vad", eagerness: "low" \| "medium" \| "high" }` |
@@ -43,7 +43,7 @@ These are the values documented for ElevenLabs Realtime. Don't fill gaps with Op
 
 ### Voices
 
-OpenAI voice names (`alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`, `marin`, `cedar`) belong to OpenAI. Replace them, in the mint body and the SDK `config`. `brian` is the documented ElevenLabs value; the full set of accepted voices isn't documented yet. Use `brian`, and tell the user the voice is a placeholder to revisit.
+OpenAI voice names (`alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`, `marin`, `cedar`) belong to OpenAI. Replace them, in the mint body and the SDK `config`. `default` is the documented ElevenLabs value; the full set of accepted voices isn't documented yet. Use `default`, and tell the user the voice is a placeholder to revisit.
 
 ### Audio formats
 
@@ -81,7 +81,7 @@ After (ElevenLabs, `POST https://api.elevenlabs.io/v1/convai/realtime/client_sec
       },
       "output": {
         "format": { "type": "audio/pcm" },
-        "voice": "brian"
+        "voice": "default"
       }
     }
   },

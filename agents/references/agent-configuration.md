@@ -106,7 +106,7 @@ conversation_config={
 conversation_config={
     "asr": {
         "quality": "high",
-        "provider": "scribe_realtime",
+        "provider": "scribe_v3_live",
         "keywords": ["ElevenLabs", "TechCorp"],
         "user_input_audio_format": "pcm_16000"
     }
@@ -116,7 +116,7 @@ conversation_config={
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `quality` | string | `"high"` | Transcription quality level |
-| `provider` | string | `"scribe_realtime"` | ASR provider for current agents |
+| `provider` | string | `"scribe_v3_live"` | ASR provider for current agents |
 | `keywords` | array | - | Words to boost recognition accuracy |
 | `user_input_audio_format` | string | - | Input audio format (e.g., `pcm_16000`, `ulaw_8000`) |
 
@@ -440,6 +440,7 @@ Use `platform_settings.widget` to configure the hosted widget and shareable page
 | `transcript_enabled` | bool | `true` | Whether to show the live conversation transcript |
 | `syntax_highlight_theme` | string | auto | Code block syntax highlighting theme (`light` or `dark`); omit it to let the widget auto-detect |
 | `show_resize_button` | bool | `true` | Whether to show the expand and collapse control in the widget header |
+| `layout` | string | `"default"` | `default` floats the widget over a corner of the page; `side-panel` opens it as a full-height side panel |
 
 ### conversation (inside conversation_config)
 

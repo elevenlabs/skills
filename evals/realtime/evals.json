@@ -10,7 +10,7 @@
         "Mints with the ElevenLabs SDK's conversationalAi.realtime.createClientSecret, or POSTs to https://api.elevenlabs.io/v1/convai/realtime/client_secrets",
         "Authenticates with ELEVENLABS_API_KEY (via the SDK or the xi-api-key header), not an Authorization Bearer header",
         "Sets session.model to eleven_realtime_v1_mini or eleven_realtime_v1_max",
-        "Replaces the OpenAI voice marin with an ElevenLabs voice such as brian",
+        "Replaces the OpenAI voice marin with an ElevenLabs voice such as default",
         "Keeps session.type set to realtime and the instructions unchanged",
         "Keeps the /api/token path and returns only { value } to the browser",
         "Does not send ELEVENLABS_API_KEY or the full mint response to the browser"
