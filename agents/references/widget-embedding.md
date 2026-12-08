@@ -50,6 +50,7 @@ show a message entry point, and multimodal agents show both.
 | `variant` | Widget style: `compact` or `expanded` | `compact` |
 | `server-location` | Server region (`us`, `eu-residency`, `in-residency`, `global`) | `us` |
 | `dismissible` | Allow the user to minimize the widget | `false` |
+| `start-collapsed` | Start the launcher as just the agent's logo: `never`, `mobile` (screens under 768px wide), or `always` (agent-level setting: `platform_settings.widget.start_collapsed`) | `never` |
 | `disable-banner` | Hide "Powered by ElevenLabs" | `false` |
 | `show-resize-button` | Show the expand and collapse control in the widget header | `true` |
 | `mobile-fullscreen` | Open the widget fullscreen on mobile screens; set `false` to keep the compact layout (agent-level setting: `platform_settings.widget.mobile_fullscreen`) | `true` |

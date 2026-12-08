@@ -251,6 +251,7 @@ Set under `conversation_config.agent.prompt.built_in_tools`. `{}` enables defaul
 | `skip_turn` | Tutoring / coaching (silent listening) |
 | `voicemail_detection` | Outbound calling |
 | `play_keypad_touch_tone` | IVR navigation |
+| `update_state` | Setting dynamic variables mid-conversation from expressions. Needs its `params.updates` list, so `{}` alone is not enough ([Update state](https://elevenlabs.io/docs/eleven-agents/customization/tools/system-tools/update-state)) |
 
 `start_procedure` and `end_procedure` are not configured here. The platform adds them automatically whenever the agent has at least one procedure (see [Procedures](#procedures)).
 
