@@ -82,7 +82,7 @@ conversation_config={
 | `similarity_boost` | float | `0.8` | 0-1, higher = closer to original voice |
 | `speed` | float | `1.0` | 0.7-1.2, speech speed multiplier (not supported on Eleven v4 models) |
 | `clone_strength` | float | `0` | 0-1, how closely Eleven v4 output follows a Professional Voice Clone's training recordings; higher = closer to the original delivery |
-| `expressive_mode` | bool | `true` | Enable expressive voice generation |
+| `expressive_mode` | bool | `false` | Enable expressive voice generation |
 | `agent_output_audio_format` | string | - | Output audio codec format |
 | `pronunciation_dictionary_locators` | array | - | Pronunciation overrides |
 | `enable_phoneme_tags` | bool | `true` | Parse inline and pronunciation-dictionary SSML phoneme tags into IPA for V3 models |
@@ -371,6 +371,7 @@ Use `platform_settings.guardrails` to configure built-in safety controls for use
 | `model` | string | LLM model used for custom guardrail evaluation, such as `gemini-3.1-flash-lite`, `claude-sonnet-4-6`, or `gpt-5.4-mini`. |
 | `service_tier` | string | `standard` (default) or `fast`. `fast` trades a per-token price premium for higher token throughput; only some models offer it. |
 | `history_message_count` | integer | Number of recent customer messages to include in guardrail history; `0` includes none. |
+| `include_rationale` | bool | Have the LLM write a rationale before each decision. Defaults to `true`; set `false` to lower latency and token cost at some cost to accuracy. |
 | `trigger_action` | object | Action when triggered, such as retrying with feedback or ending the call. |
 | `evaluate_full_response_only` | bool | Evaluate the complete non-TTS response once. Requires `execution_mode` set to `blocking`; defaults to `false`. |
 
