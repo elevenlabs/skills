@@ -86,7 +86,9 @@ See [API Reference](references/api_reference.md) for full parameter details.
 Create a finetune from training audio with
 [`POST /v1/music/finetunes`](https://elevenlabs.io/docs/api-reference/music/finetunes/create),
 then poll the [get endpoint](https://elevenlabs.io/docs/api-reference/music/finetunes/get) until
-its status is `completed`. Pass the returned `id` as `finetune_id` when composing music.
+its status is `completed`. Pass the returned `id` as `finetune_id` when composing music, and
+optionally set `finetune_strength` (greater than 0 up to 1, default `1`) to soften the finetune's
+influence.
 
 Use the [list](https://elevenlabs.io/docs/api-reference/music/finetunes/list),
 [update](https://elevenlabs.io/docs/api-reference/music/finetunes/update), and

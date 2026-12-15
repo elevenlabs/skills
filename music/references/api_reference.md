@@ -29,6 +29,7 @@ Generate music from a text prompt or composition plan. Returns an audio stream.
 | `model_id` | string | No | Music model: `music_v1`, `music_v2`, or `music_v2_5`. Defaults to `music_v1`. |
 | `force_instrumental` | boolean | No | Guarantee an instrumental output (prompt mode only) |
 | `finetune_id` | string | No | ID of the music finetune to use for generation. |
+| `finetune_strength` | number | No | How strongly the finetune influences generation, greater than 0 up to 1 (default `1`, full strength). Lower values leave more room for prompt steering. Only used with `finetune_id`. |
 | `respect_sections_durations` | boolean | No | Enforce exact `duration_ms` for each composition plan chunk. Ignored for `music_v2` and `music_v2_5`. |
 | `output_format` | string | No | Query parameter for output codec/sample-rate/bitrate. `auto` selects `mp3_44100_128` for `music_v1` and `mp3_48000_192` for v2 models; high-bitrate MP3 options include `mp3_48000_240` and `mp3_48000_320`. |
 
