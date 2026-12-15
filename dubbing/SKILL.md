@@ -159,6 +159,7 @@ elevenlabs dubbing project language get --project-id proj_... --language-id lang
 | `reference` | no | Free-form label to identify the project on your end (max 500 chars) |
 | `model_id` | no | `dubbing_v2` (default) |
 | `target_language` | no | Optionally queue the first language target at creation; add more with `language.create` |
+| `priority` | no | Queue priority from `0` (default, lowest) to `9` (highest). When your workspace has more dubbing work waiting than its concurrency limit allows, higher-priority projects start first. Only reorders your own waiting work |
 | `keyterms` | no | Terms to bias transcription/translation toward (product/brand names). Up to 1000 terms; each at most 50 chars and 5 words; `<>{}[]\` not allowed. Repeat the field once per term in multipart |
 
 ## Editing the Source Transcript

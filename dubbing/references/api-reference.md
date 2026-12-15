@@ -56,6 +56,7 @@ JS methods are the same paths in camelCase (e.g. `dubbing.project.transcript.upd
 | `model_id` | no | `dubbing_v2` (default) |
 | `target_language` | no | Optionally queue the first language target at creation; add more with `language.create` |
 | `keyterms` | no | Terms to bias transcription/translation toward (e.g. product or brand names), up to 1000 terms; each at most 50 characters and 5 words; `<>{}[]\` not allowed. In multipart, repeat the field once per term |
+| `priority` | no | Integer queue priority from `0` (default, lowest) to `9` (highest). When the workspace has more dubbing work waiting than its concurrency limit allows, waiting work from higher-priority projects on the same model starts first; equal priorities start in submission order. Does not affect running work, cost, or ordering relative to other accounts |
 
 **Auto-detected source language:** if `source_language` is omitted, the project's `source_language` stays `null`; the detected language is reported as the `language` field on the source transcript.
 

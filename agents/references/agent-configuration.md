@@ -83,6 +83,7 @@ conversation_config={
 | `speed` | float | `1.0` | 0.7-1.2, speech speed multiplier (not supported on Eleven v4 models) |
 | `clone_strength` | float | `0` | 0-1, how closely Eleven v4 output follows a Professional Voice Clone's training recordings; higher = closer to the original delivery |
 | `expressive_mode` | bool | `false` | Enable expressive voice generation |
+| `gain_db` | number | `0` | Output volume adjustment in dB (-12 to 12); also accepted on each `supported_voices` entry |
 | `agent_output_audio_format` | string | - | Output audio codec format |
 | `pronunciation_dictionary_locators` | array | - | Pronunciation overrides |
 | `enable_phoneme_tags` | bool | `true` | Parse inline and pronunciation-dictionary SSML phoneme tags into IPA for V3 models |
@@ -357,6 +358,8 @@ Use `platform_settings.guardrails` to configure built-in safety controls for use
 | `version` | string | Guardrail config version. Use `"1"` for the current schema. |
 | `focus` | object | Keeps the agent on-topic and aligned with the configured task. |
 | `prompt_injection` | object | Detects prompt injection and instruction override attempts. |
+| `synthetic_voice` | object | Flags caller audio as synthetic (AI-generated). |
+| `human_voice` | object | Flags caller audio as human. |
 | `custom` | object | Configures user-defined response validation guardrails. |
 | `content` | object | Configures category-specific content moderation guardrails. |
 
@@ -375,11 +378,13 @@ Use `platform_settings.guardrails` to configure built-in safety controls for use
 | `trigger_action` | object | Action when triggered, such as retrying with feedback or ending the call. |
 | `evaluate_full_response_only` | bool | Evaluate the complete non-TTS response once. Requires `execution_mode` set to `blocking`; defaults to `false`. |
 
-**focus / prompt_injection:**
+**focus / prompt_injection / synthetic_voice / human_voice:**
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `is_enabled` | bool | Enables the guardrail. |
+
+The `synthetic_voice` and `human_voice` checks have no configurable trigger action.
 
 **content:**
 

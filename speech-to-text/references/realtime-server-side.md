@@ -359,6 +359,22 @@ wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v3_live&entit
 Each committed segment is followed by a `redacted_transcript` event containing the original `text`
 and the `redacted_text`. Other transcript events stay unredacted.
 
+### Stereo Audio
+
+Set `num_channels=2` to stream two-channel audio, such as a microphone on one channel and meeting
+audio on the other. Stereo requires a PCM `audio_format`; send interleaved 16-bit little-endian
+samples (left, right), keep each chunk a multiple of 4 bytes, and set `sample_rate` to the rate of
+one channel:
+
+```
+wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v3_live&audio_format=pcm_16000&num_channels=2
+```
+
+By default the channels are mixed down, transcribed once, and billed once; each
+`committed_transcript` carries the `channel_index` of the louder channel (per word with
+`include_timestamps=true`). Add `use_multi_channel=true` to transcribe each channel independently:
+every event then carries a `channel_index`, and usage is billed per channel.
+
 ### Message Format
 
 ```json
@@ -384,7 +400,7 @@ and the `redacted_text`. Other transcript events stay unredacted.
 |-----------|-------|
 | Format | PCM 16-bit |
 | Sample Rate | 16000 Hz (recommended) |
-| Channels | Mono |
+| Channels | Mono, or stereo PCM with `num_channels=2` (see [Stereo Audio](#stereo-audio)) |
 | Chunk Size | 32,000 bytes = 1 second |
 
 Supported sample rates: 8kHz to 48kHz

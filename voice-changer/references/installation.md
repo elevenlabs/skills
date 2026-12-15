@@ -81,7 +81,7 @@ The CLI reads `ELEVENLABS_API_KEY` automatically — no key flags or headers nee
 elevenlabs speech-to-speech convert \
   --voice-id JBFqnCBsd6RMkjVDRZzb \
   --audio source.mp3 \
-  --model-id eleven_multilingual_sts_v2 \
+  --model-id eleven_voice_changer_v2 \
   --output-format mp3_44100_128 \
   --output converted.mp3
 ```
