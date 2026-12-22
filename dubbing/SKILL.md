@@ -1,6 +1,6 @@
 ---
 name: dubbing
-description: Dub audio and video into other languages using the ElevenLabs Dubbing API (dubbing_v2), preserving the original speakers' voices. Use when translating videos, podcasts, or recordings into other languages, localizing media content, reviewing or correcting dubbing transcripts and translations, or regenerating a dub after edits.
+description: Dub audio and video into other languages using the ElevenLabs Dubbing API (dubbing_v2.5), preserving the original speakers' voices. Use when translating videos, podcasts, or recordings into other languages, localizing media content, reviewing or correcting dubbing transcripts and translations, or regenerating a dub after edits.
 license: MIT
 compatibility: Requires internet access and an ElevenLabs API key (ELEVENLABS_API_KEY).
 metadata: {"openclaw": {"requires": {"env": ["ELEVENLABS_API_KEY"]}, "primaryEnv": "ELEVENLABS_API_KEY"}}
@@ -157,7 +157,7 @@ elevenlabs dubbing project language get --project-id proj_... --language-id lang
 | `source_url` | one of file/source_url | Public URL to fetch the source media from |
 | `source_language` | no | ISO 639 code (e.g. `en`). Omit to auto-detect — the detected language is reported on the source transcript's `language` field |
 | `reference` | no | Free-form label to identify the project on your end (max 500 chars) |
-| `model_id` | no | `dubbing_v2` (default) |
+| `model_id` | no | `dubbing_v2.5` (default; dubs sung vocals along with speech, so upload the full mix), `dubbing_v2`, or `dubbing_v1`. Fixed for the project: every language uses it |
 | `target_language` | no | Optionally queue the first language target at creation; add more with `language.create` |
 | `priority` | no | Queue priority from `0` (default, lowest) to `9` (highest). When your workspace has more dubbing work waiting than its concurrency limit allows, higher-priority projects start first. Only reorders your own waiting work |
 | `keyterms` | no | Terms to bias transcription/translation toward (product/brand names). Up to 1000 terms; each at most 50 chars and 5 words; `<>{}[]\` not allowed. Repeat the field once per term in multipart |
@@ -216,6 +216,11 @@ elevenlabs.dubbing.project.language.transcript.update_segment(
 
 # Regenerate the dub from the current transcript (charged like a generation)
 elevenlabs.dubbing.project.language.transcript.regenerate(project_id, language_id)
+
+# Or also re-dub unedited segments for a fresh take (billed like edited segments)
+elevenlabs.dubbing.project.language.transcript.regenerate(
+    project_id, language_id, segment_ids=[target.segments[1].id]
+)
 ```
 
 Via the CLI: `elevenlabs dubbing project language transcript update_segment --project-id proj_... --language-id lang_... --segment-id seg_... --translation "..."`, then `elevenlabs dubbing project language transcript regenerate --project-id proj_... --language-id lang_...` (returns `202 Accepted`).
@@ -258,7 +263,7 @@ while True:
 | `stale` | Previously completed, but the transcript changed; keeps the last output until regenerated |
 | `failed` | Generation failed |
 
-You can add a language before the project is `ready` — it stays `queued` and starts automatically once the project becomes `ready`. Adding a language accepts optional `model_id` (defaults to the project's) and `voice_settings` (e.g. `{"cloning_strength": 7}`, range 0–10, default 7 — controls how strongly dubbed speakers clone the source voices).
+You can add a language before the project is `ready` — it stays `queued` and starts automatically once the project becomes `ready`. Adding a language accepts optional `voice_settings` (e.g. `{"cloning_strength": 7}`, range 0–10, default 7 — controls how strongly dubbed speakers clone the source voices).
 
 ## Error Handling
 

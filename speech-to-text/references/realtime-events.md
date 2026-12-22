@@ -168,6 +168,40 @@ Final transcription with word-level timing. Sent after `committed_transcript` wh
 | `words[].type` | string | `"word"`, `"spacing"`, or `"audio_event"` |
 | `words[].speaker_id` | string | Speaker identifier (if diarization enabled) |
 
+### eager_end_of_turn
+
+Early end-of-turn signal, sent when a partial transcript's `turn_probability` reaches `eager_end_of_turn_threshold`. Only sent with `commit_strategy=turn_prediction` and `eager_end_of_turn_threshold` set. It can precede a `committed_transcript` or a `turn_resumed`.
+
+```json
+{
+  "message_type": "eager_end_of_turn",
+  "text": "Can you move it to Wednesday at three",
+  "turn_probability": 0.64
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `message_type` | string | `"eager_end_of_turn"` |
+| `text` | string | Partial transcript text that reached the threshold |
+| `turn_probability` | number | Probability that the speaker has finished their turn |
+
+### turn_resumed
+
+Sent after an `eager_end_of_turn` when the speaker keeps talking and the partial transcript gains new words. A reply drafted from the eager text is stale.
+
+```json
+{
+  "message_type": "turn_resumed",
+  "text": "Can you move it to Wednesday at three instead"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `message_type` | string | `"turn_resumed"` |
+| `text` | string | Updated partial transcript text |
+
 ### edited_transcript
 
 Edited version of a committed segment. Sent when the connection includes `transcript_edit`.
