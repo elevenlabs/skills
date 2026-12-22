@@ -5,7 +5,7 @@ Full endpoint-by-endpoint reference for the Dubbing Projects API.
 - **Base URL:** `https://api.elevenlabs.io`
 - **Authentication:** `xi-api-key` header on every request (the SDKs read `ELEVENLABS_API_KEY`)
 - **SDK:** `elevenlabs.dubbing.project.*` in Python and JavaScript (camelCase methods in JS). The older `client.dubbing.*` methods are the legacy v1 API — do not use them
-- **Model:** `dubbing_v2` (default)
+- **Model:** `dubbing_v2.5` (default; dubs sung vocals along with speech), `dubbing_v2`, or `dubbing_v1`. Set once per project at create time
 - **Source size limit:** up to 3 GiB per source (upload or URL)
 - **Enterprise:** transcript editing and regeneration endpoints are available to enterprise workspaces only
 
@@ -53,7 +53,7 @@ JS methods are the same paths in camelCase (e.g. `dubbing.project.transcript.upd
 | `source_url` | one of file/source_url | Public URL to fetch the source media from |
 | `source_language` | no | ISO 639 code (e.g. `en`). Omit to auto-detect |
 | `reference` | no | Free-form label to identify the project on your end (max 500 chars) |
-| `model_id` | no | `dubbing_v2` (default) |
+| `model_id` | no | `dubbing_v2.5` (default), `dubbing_v2`, or `dubbing_v1`. Every language in the project is dubbed with this model; it can't be changed after creation |
 | `target_language` | no | Optionally queue the first language target at creation; add more with `language.create` |
 | `keyterms` | no | Terms to bias transcription/translation toward (e.g. product or brand names), up to 1000 terms; each at most 50 characters and 5 words; `<>{}[]\` not allowed. In multipart, repeat the field once per term |
 | `priority` | no | Integer queue priority from `0` (default, lowest) to `9` (highest). When the workspace has more dubbing work waiting than its concurrency limit allows, waiting work from higher-priority projects on the same model starts first; equal priorities start in submission order. Does not affect running work, cost, or ordering relative to other accounts |
@@ -68,7 +68,7 @@ JS methods are the same paths in camelCase (e.g. `dubbing.project.transcript.upd
   "status": "queued",
   "reference": "Q3 marketing video",
   "source_language": "en",
-  "model_id": "dubbing_v2",
+  "model_id": "dubbing_v2.5",
   "media": null,
   "language_ids": [],
   "revision": 0,
@@ -91,7 +91,7 @@ Once `ready`, `media` is populated:
   "status": "ready",
   "reference": "Q3 marketing video",
   "source_language": "en",
-  "model_id": "dubbing_v2",
+  "model_id": "dubbing_v2.5",
   "media": {
     "filename": "promo.mp4",
     "duration_s": 42.5,
@@ -204,7 +204,6 @@ JSON body:
 | Field | Required | Notes |
 |-------|----------|-------|
 | `target_language` | yes | ISO 639 code (e.g. `es`) |
-| `model_id` | no | Defaults to the project's model |
 | `voice_settings` | no | e.g. `{"cloning_strength": 7}` — `cloning_strength` accepts values between 0 and 10 inclusive (default 7); controls how strongly dubbed speakers clone the source voices |
 
 **Response (`201 Created`)** — starts `queued`:
@@ -215,7 +214,7 @@ JSON body:
   "project_id": "proj_1601kwkyxp0hfzvtmyxwqxx6mcy3",
   "target_language": "es",
   "status": "queued",
-  "model_id": "dubbing_v2",
+  "model_id": "dubbing_v2.5",
   "outputs": null,
   "revision": 0,
   "output_revision": null,
@@ -248,7 +247,7 @@ Once `completed`, `outputs` carries signed, time-limited download URLs (valid ~1
   "project_id": "proj_1601kwkyxp0hfzvtmyxwqxx6mcy3",
   "target_language": "es",
   "status": "completed",
-  "model_id": "dubbing_v2",
+  "model_id": "dubbing_v2.5",
   "outputs": {
     "lossless_audio": "https://storage.googleapis.com/eleven-dubbing/.../output.wav?X-Goog-Signature=...",
     "subtitles": "<signed WebVTT URL>"
@@ -310,6 +309,12 @@ A translation edit affects only this language — the source transcript and othe
 
 Produces a fresh dub from the current transcript after editing a language's translation (or after source edits marked it `stale`). **Charged like a generation.**
 
+Optional JSON body:
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| `segment_ids` | no | Up to 500 segment ids to re-dub even though they weren't edited, for a fresh take. Billed like edited segments; edited segments are re-dubbed either way. Without edits or `segment_ids`, the request returns a conflict error and nothing is charged |
+
 **Response (`202 Accepted`)** — the language goes back to `queued`; `output_revision` still points at the previous output until the new one finishes:
 
 ```json
@@ -318,7 +323,7 @@ Produces a fresh dub from the current transcript after editing a language's tran
   "project_id": "proj_1601kwkyxp0hfzvtmyxwqxx6mcy3",
   "target_language": "es",
   "status": "queued",
-  "model_id": "dubbing_v2",
+  "model_id": "dubbing_v2.5",
   "outputs": null,
   "revision": 1,
   "output_revision": 0,

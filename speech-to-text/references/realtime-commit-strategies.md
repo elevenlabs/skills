@@ -147,6 +147,29 @@ The SDK `CommitStrategy` enums don't include `turn_prediction` yet, so connect t
 wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v3_live&audio_format=pcm_16000&commit_strategy=turn_prediction
 ```
 
+Tune turn prediction with these query parameters. They only apply with `commit_strategy=turn_prediction`; with another strategy they return an `invalid_request` error.
+
+| Parameter | Range | Default | Effect |
+|-----------|-------|---------|--------|
+| `end_of_turn_threshold` | 0.7 to 0.95 | `0.9` | The `turn_probability` at which the server commits. Lower values reply sooner but are more likely to commit while the speaker is pausing |
+| `eager_end_of_turn_threshold` | 0.3 to 0.95 | Off | Sends `eager_end_of_turn` when `turn_probability` reaches this value. Must not be higher than `end_of_turn_threshold` |
+
+```
+wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v3_live&audio_format=pcm_16000&commit_strategy=turn_prediction&end_of_turn_threshold=0.85&eager_end_of_turn_threshold=0.6
+```
+
+### Early End-of-Turn Events
+
+Voice agents can start drafting a reply before the turn is committed. With `eager_end_of_turn_threshold` set, the server sends `eager_end_of_turn` once a partial transcript reaches that probability. If the speaker keeps talking and the transcript gains new words, it sends `turn_resumed`, and a new `eager_end_of_turn` follows when the probability reaches the threshold again. The turn still ends with a normal `committed_transcript`:
+
+```
+eager_end_of_turn → turn_resumed → eager_end_of_turn → committed_transcript
+```
+
+Start the reply on `eager_end_of_turn`, cancel it on `turn_resumed`, and send it when the `committed_transcript` text matches the text you started from.
+
+### Turn Probability
+
 With `scribe_v3_live`, every `partial_transcript` on the WebSocket API includes `turn_probability`, the estimated probability that the speaker has finished their turn. The SDK realtime helpers don't expose this field yet (their partial transcript types only carry `text`), so only rely on it over a direct WebSocket connection. There, with `commit_strategy=manual`, read it to decide when to send a `{"message_type": "commit"}` message yourself.
 
 ### When to Use Turn Prediction

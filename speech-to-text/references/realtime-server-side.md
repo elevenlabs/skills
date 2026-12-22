@@ -33,6 +33,7 @@ ELEVENLABS_API_KEY=<your_api_key_here>
 | Apply a natural-language edit instruction to committed segments | `transcript_edit` | `transcriptEdit` |
 | Reduce false activation from background speech and noise | `filter_background_audio` | `filterBackgroundAudio` |
 | Disable history and logging for an enterprise zero-retention session | `enable_logging=False` | `enableLogging: false` |
+| Continue the session after the connection drops (SDK only) | `session_resume=True` | `sessionResume: true` |
 
 `secondary_languages` accepts additional ISO-639-1 or ISO-639-3 codes. Entity detection accepts
 `all`, a supported entity type or category, or a list of them; entity redaction accepts the same
@@ -40,6 +41,13 @@ values. A transcript edit
 instruction can contain up to 2,000 characters and cannot be combined with entity detection or
 entity redaction. It adds a 30% premium, billed for at least 10 seconds of audio per committed
 transcript.
+
+With session resume, the SDK reconnects after an unexpected drop, resends the audio the server
+hadn't committed, and keeps the same `session_id`, so each committed transcript arrives once and in
+order. Listen for `RealtimeEvents.RECONNECTING`, `RealtimeEvents.SESSION_RESUMED`, and
+`RealtimeEvents.SESSION_STATE_RESET`; after a reset, a new session starts. A session can be resumed
+for 10 minutes after the drop. It requires API key authentication (not single-use tokens) and isn't
+available with `enable_logging=False` or `filter_background_audio=True`.
 
 ## Stream from URL
 
